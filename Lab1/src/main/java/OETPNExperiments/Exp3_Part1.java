@@ -53,7 +53,7 @@ public class Exp3_Part1 {
 
 		DataTransfer p35 = new DataTransfer();
 		p35.SetName("p35");
-		p35.Value = new TransferOperation("172.20.10.2", "1080", "p6");
+		p35.Value = new TransferOperation("localhost", "1080", "p6");
 		mpn.PlaceList.add(p35);
 
 		DataFloat p36 = new DataFloat();
@@ -157,7 +157,7 @@ public class Exp3_Part1 {
 
 		DataFloat p2 = new DataFloat();
 		p2.SetName("p2");
-		p2.SetValue(5.0F); //testing
+		p2.SetValue(0.0F); //testing
 		pn.PlaceList.add(p2);
 
 		DataSubPetriNet p3 = new DataSubPetriNet();
@@ -166,7 +166,7 @@ public class Exp3_Part1 {
 
 		DataTransfer p3Send = new DataTransfer();
 		p3Send.SetName("p3Send");
-		p3Send.Value = new TransferOperation("172.20.10.4", "1090", "p22");
+		p3Send.Value = new TransferOperation("localhost", "1090", "p22");
 		pn.PlaceList.add(p3Send);
 
 		DataFloat p4 = new DataFloat();
