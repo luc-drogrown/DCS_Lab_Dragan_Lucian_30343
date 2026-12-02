@@ -27,12 +27,12 @@ public class Exp3_Part1 {
 
 		DataFloat constantVal1 = new DataFloat();
 		constantVal1.SetName("constantVal1");
-		constantVal1.SetValue(0.1f);
+		constantVal1.SetValue(0.2f); // Modified from 0.1f
 		mpn.ConstantPlaceList.add(constantVal1);
 
 		DataFloat constantVal2 = new DataFloat();
 		constantVal2.SetName("constantVal2");
-		constantVal2.SetValue(3.0f);
+		constantVal2.SetValue(4.0f); // Modified from 3.0f
 		mpn.ConstantPlaceList.add(constantVal2);
 
 		DataFloat p31 = new DataFloat();
@@ -53,7 +53,7 @@ public class Exp3_Part1 {
 
 		DataTransfer p35 = new DataTransfer();
 		p35.SetName("p35");
-		p35.Value = new TransferOperation("localhost", "1080", "p6");
+		p35.Value = new TransferOperation("172.20.10.2", "1080", "p6");
 		mpn.PlaceList.add(p35);
 
 		DataFloat p36 = new DataFloat();
@@ -157,7 +157,7 @@ public class Exp3_Part1 {
 
 		DataFloat p2 = new DataFloat();
 		p2.SetName("p2");
-		p2.SetValue(2.0f); //testing
+		p2.SetValue(5.0F); //testing
 		pn.PlaceList.add(p2);
 
 		DataSubPetriNet p3 = new DataSubPetriNet();
@@ -166,7 +166,7 @@ public class Exp3_Part1 {
 
 		DataTransfer p3Send = new DataTransfer();
 		p3Send.SetName("p3Send");
-		p3Send.Value = new TransferOperation("localhost", "1090", "p22");
+		p3Send.Value = new TransferOperation("172.20.10.4", "1090", "p22");
 		pn.PlaceList.add(p3Send);
 
 		DataFloat p4 = new DataFloat();
@@ -185,6 +185,11 @@ public class Exp3_Part1 {
 		p7.SetName("p7");
 		pn.PlaceList.add(p7);
 
+		DataFloat constantVal1 = new DataFloat();
+		constantVal1.SetName("constantVal1");
+		constantVal1.SetValue(2.0f);
+		pn.ConstantPlaceList.add(constantVal1);
+
 		// T1 ------------------------------------------------
 		PetriTransition t1 = new PetriTransition(pn);
 		t1.TransitionName = "t1";
@@ -192,7 +197,7 @@ public class Exp3_Part1 {
 		t1.InputPlaceName.add("p2");
 
 		Condition T1Ct1 = new Condition(t1, "p1", TransitionCondition.NotNull);
-		Condition T1Ct2 = new Condition(t1, "p2", TransitionCondition.NotNull);
+		Condition T1Ct2 = new Condition(t1, "p2", TransitionCondition.LessThan, "constantVal1"); // Modified
 		T1Ct1.SetNextCondition(LogicConnector.AND, T1Ct2);
 
 		GuardMapping grdT1 = new GuardMapping();
@@ -214,6 +219,21 @@ public class Exp3_Part1 {
 		grdT11.Activations.add(new Activation(t1, "p1", TransitionOperation.Move, "p4"));
 
 		t1.GuardMappingList.add(grdT11);
+
+		// New subguard for (p1 != null) AND (p2 >= 2)
+		Condition T1Ct5 = new Condition(t1, "p1", TransitionCondition.NotNull);
+		Condition T1Ct6 = new Condition(t1, "p2", TransitionCondition.MoreThanOrEqual, "constantVal1");
+		T1Ct5.SetNextCondition(LogicConnector.AND, T1Ct6);
+
+		GuardMapping grdT1_2 = new GuardMapping();
+		grdT1_2.condition = T1Ct5;
+
+        // Shared activations to inject and start the PN3 structure
+		grdT1_2.Activations.add(new Activation(t1, "PN3", TransitionOperation.Move, "p3"));
+		grdT1_2.Activations.add(new Activation(t1, "p1", TransitionOperation.Move, "p4"));
+		grdT1_2.Activations.add(new Activation(t1, "p2", TransitionOperation.Move, "p3-p31"));
+
+		t1.GuardMappingList.add(grdT1_2);
 		t1.Delay = 0;
 		pn.Transitions.add(t1);
 
